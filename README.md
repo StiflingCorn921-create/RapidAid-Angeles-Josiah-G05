@@ -107,4 +107,31 @@ Run the Django test suite with:
 python manage.py test
 ```
 
+---
+
+## Live Deployment
+- **Live URL:** [https://rapidaid-angeles-josiah-g05.onrender.com](https://rapidaid-angeles-josiah-g05.onrender.com)
+- **Hosting:** Render (Free Web Service, deployed from `main`)
+- **Database:** Supabase PostgreSQL
+
+### Test Accounts (Per Role)
+| Role | Username | Email | Password |
+| :--- | :--- | :--- | :--- |
+| **System Administrator** | `AdminSiah` | `adminsiah@example.com` | `josiahanime1090` |
+| **Certified First Responder** | `responderUser` | `responder@example.com` | `responderpass123` |
+| **Bystander / General Public** | `exampleUser` | `exampleUserUsing@example.com` | `examplepassword123` |
+
+### Deployment Steps Followed (Render + Supabase)
+1. Hosted PostgreSQL database on **Supabase** and obtained Session Pooler connection parameters (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`).
+2. Added `gunicorn` and `whitenoise` to `requirements.txt`.
+3. Configured `rapidaid/settings.py` for production:
+   - Controlled `DEBUG`, `DJANGO_SECRET_KEY`, and database credentials via environment variables.
+   - Configured `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` using `RENDER_EXTERNAL_HOSTNAME`.
+   - Enabled `WhiteNoiseMiddleware`, `STATIC_ROOT`, and `CompressedStaticFilesStorage` for static files.
+4. Connected the GitHub repository (`main` branch) to a **Render** Python 3 Web Service:
+   - **Build Command:** `pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate`
+   - **Start Command:** `gunicorn rapidaid.wsgi:application`
+5. Set production environment variables (`DEBUG=False`, `DJANGO_SECRET_KEY`, `DB_*`) in Render's Environment tab and verified HTTPS access, login, core incident CRUD, and custom 404/403 pages in an incognito browser.
+
+
 
